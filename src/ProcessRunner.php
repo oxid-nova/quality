@@ -16,6 +16,6 @@ final readonly class ProcessRunner
         $process = new Process($command, $workingDirectory, timeout: null);
         $exitCode = $process->run();
 
-        return new ProcessOutput($exitCode, $process->getOutput() . $process->getErrorOutput());
+        return new ProcessOutput($exitCode, $process->getOutput().$process->getErrorOutput());
     }
 }
