@@ -2,6 +2,11 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.3.0 — 2026-12-16
+
+- PHPMD: the method name `up` is accepted. Doctrine Migrations dictates it for each migration class. Each other
+  method name with fewer than three characters is still refused.
+
 ## 1.2.0 — 2026-12-16
 
 - CI workflow (`tools-2`): the integration tests also run on PostgreSQL 16, the oldest supported version
