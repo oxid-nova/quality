@@ -1,0 +1,30 @@
+{
+    "name": "oxid-nova/quality",
+    "description": "Shared quality gate of the oxid-nova packages: rule sets, the gate script, the dependency gate and the repository template.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "phpmd/phpmd": "^2.15",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^12.5",
+        "shipmonk/dead-code-detector": "^1.6",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "OxidNova\\Quality\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "OxidNova\\Quality\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/pre-commit-check"
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}
