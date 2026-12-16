@@ -9,7 +9,8 @@
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^12.5",
         "shipmonk/dead-code-detector": "^1.6",
-        "squizlabs/php_codesniffer": "^4.0"
+        "squizlabs/php_codesniffer": "^4.0",
+        "symfony/process": "^8.1"
     },
     "autoload": {
         "psr-4": {
@@ -22,7 +23,8 @@
         }
     },
     "bin": [
-        "bin/pre-commit-check"
+        "bin/pre-commit-check",
+        "bin/new-package"
     ],
     "config": {
         "sort-packages": true

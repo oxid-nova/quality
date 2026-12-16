@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OxidNova\Quality\Tests\Integration;
+
+use OxidNova\Quality\ProcessRunner;
+use OxidNova\Quality\Tests\Support\FixtureProject;
+use OxidNova\Quality\Tests\Support\Violation;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class PreCommitCheckTest extends TestCase
+{
+    public function testCleanPackageIsCommitable(): void
+    {
+        [$exitCode, $output] = $this->runGate(FixtureProject::clean(), '--full');
+
+        self::assertSame(0, $exitCode, $output);
+        self::assertStringContainsString('Status: COMMITABLE', $output);
+        self::assertStringNotContainsString('[FAIL]', $output);
+    }
+
+    #[DataProvider('violations')]
+    public function testViolationFailsItsGateOnly(string $gate, Violation $violation): void
+    {
+        $project = FixtureProject::clean();
+        $violation->seed($project);
+
+        [$exitCode, $output] = $this->runGate($project, '--full');
+
+        self::assertSame(1, $exitCode, $output);
+        self::assertStringContainsString('Status: NOT COMMITABLE (failed: ' . $gate . ')', $output);
+    }
+
+    /**
+     * @return iterable<string, array{string, Violation}>
+     */
+    public static function violations(): iterable
+    {
+        foreach (Violation::cases() as $violation) {
+            yield $violation->value => [$violation->value, $violation];
+        }
+    }
+
+    public function testSingleGateRunsOnlyThatGate(): void
+    {
+        $project = FixtureProject::clean();
+        Violation::Phpmd->seed($project);
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=phpcs');
+
+        self::assertSame(0, $exitCode, $output);
+        self::assertStringContainsString('[PASS] phpcs', $output);
+        self::assertStringNotContainsString('phpmd', $output);
+    }
+
+    public function testUnknownGateIsAnError(): void
+    {
+        [$exitCode, $output] = $this->runGate(FixtureProject::clean(), '--gate=no-such-gate');
+
+        self::assertSame(2, $exitCode, $output);
+        self::assertStringContainsString('Unknown gate "no-such-gate"', $output);
+    }
+
+    public function testNoModeIsAnError(): void
+    {
+        [$exitCode, $output] = $this->runGate(FixtureProject::clean());
+
+        self::assertSame(2, $exitCode, $output);
+        self::assertStringContainsString('Usage:', $output);
+        self::assertStringContainsString(
+            'Gates: phpcs, phpstan, phpmd, suppressions, dead-code, boundaries, gitleaks, unit, integration',
+            $output,
+        );
+    }
+
+    /**
+     * @return array{int, string}
+     */
+    private function runGate(FixtureProject $project, string ...$arguments): array
+    {
+        $command = [PHP_BINARY, dirname(__DIR__, 2) . '/bin/pre-commit-check', ...array_values($arguments)];
+        $process = (new ProcessRunner())->run($command, $project->root);
+
+        return [$process->exitCode, $process->text];
+    }
+}

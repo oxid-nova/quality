@@ -1,0 +1,6 @@
+@phpstan-ignore
+@SuppressWarnings
+phpcs:ignore
+phpcs:disable
+@codingStandardsIgnore
+@codeCoverageIgnore
