@@ -2,6 +2,13 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.2.0 — 2026-12-16
+
+- CI workflow (`tools-2`): the integration tests also run on PostgreSQL 16, the oldest supported version
+  (MySQL 8.4 and PostgreSQL 17 as before).
+- Dependency rules: `oxid-nova/platform` may require `oxid-nova/platform-contracts` for development, so that its
+  container tests can check a response against the contracts.
+
 ## 1.1.0 — 2026-12-16
 
 - Tools image `tools-2`: adds `oasdiff` 1.45.0, Node.js 22 and `@graphql-inspector/cli` 8.0.1 for the contract

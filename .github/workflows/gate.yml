@@ -87,6 +87,14 @@ jobs:
             health: >-
               --health-cmd="pg_isready --username=nova"
               --health-interval=5s --health-timeout=5s --health-retries=24
+          # The oldest supported PostgreSQL. MySQL has one supported version, 8.4 LTS.
+          - engine: postgresql-16
+            image: postgres:16
+            port: 5432
+            url: postgresql://nova:nova@127.0.0.1:5432/nova
+            health: >-
+              --health-cmd="pg_isready --username=nova"
+              --health-interval=5s --health-timeout=5s --health-retries=24
     name: integration_tests (${{ matrix.php }}, ${{ matrix.database.engine }})
     services:
       database:
