@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OxidNova\Quality\Tests\Integration;
 
 use OxidNova\Quality\ProcessRunner;
+use OxidNova\Quality\Tests\Support\ContainerService;
 use OxidNova\Quality\Tests\Support\FixtureProject;
 use OxidNova\Quality\Tests\Support\Violation;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -73,6 +74,42 @@ final class PreCommitCheckTest extends TestCase
             'Gates: phpcs, phpstan, phpmd, suppressions, dead-code, boundaries, gitleaks, unit, integration',
             $output,
         );
+    }
+
+    public function testConstructorThatOnlyTheServiceContainerCallsIsDeadWithoutAContainerDump(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('src/Mailer.php', ContainerService::mailer());
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=dead-code');
+
+        self::assertSame(1, $exitCode, $output);
+        self::assertStringContainsString('Mailer::__construct', $output);
+    }
+
+    public function testContainerDumpOfThePackageTellsTheGateWhatTheServiceContainerCalls(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('src/Mailer.php', ContainerService::mailer());
+        $project->write('tests/container-dump.php', ContainerService::dumpScript());
+        $project->write('composer.json', ContainerService::manifest('tests/container-dump.php'));
+
+        [$exitCode, $output] = $this->runGate($project, '--full');
+
+        self::assertSame(0, $exitCode, $output);
+        self::assertStringContainsString('Status: COMMITABLE', $output);
+    }
+
+    public function testContainerDumpThatFailsFailsTheGate(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('tests/container-dump.php', "<?php\n\nexit(3);\n");
+        $project->write('composer.json', ContainerService::manifest('tests/container-dump.php'));
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=dead-code');
+
+        self::assertSame(1, $exitCode, $output);
+        self::assertStringContainsString('[FAIL] dead-code', $output);
     }
 
     /**
