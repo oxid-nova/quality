@@ -43,7 +43,13 @@ final class ContainerService
             $services = '<service id="mailer" class="OxidNova\Domain\Fixture\Mailer"/>';
             $container = '<container xmlns="http://symfony.com/schema/dic/services"><services>%s</services>';
 
-            file_put_contents((string) $argv[1], sprintf($container, $services) . '</container>');
+            $arguments = $_SERVER['argv'] ?? null;
+            $target = is_array($arguments) ? ($arguments[1] ?? null) : null;
+            if (!is_string($target)) {
+                exit(2);
+            }
+
+            file_put_contents($target, sprintf($container, $services) . '</container>');
 
             PHP;
     }
