@@ -1,0 +1,20 @@
+name: Tools image
+description: Builds the tools image of the quality gate, with a build cache, under the name that the gate script expects.
+
+inputs:
+  php-version:
+    description: PHP version of the image.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v3
+    - uses: docker/build-push-action@v6
+      with:
+        context: https://github.com/oxid-nova/quality.git#tools-1:docker
+        build-args: PHP_VERSION=${{ inputs.php-version }}
+        tags: oxid-nova/quality-tools:tools-1-php${{ inputs.php-version }}
+        load: true
+        cache-from: type=gha,scope=quality-tools-php${{ inputs.php-version }}
+        cache-to: type=gha,mode=max,scope=quality-tools-php${{ inputs.php-version }}

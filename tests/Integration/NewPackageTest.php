@@ -18,10 +18,13 @@ final class NewPackageTest extends TestCase
         self::assertSame(0, $created->exitCode, $created->text);
         self::assertFileExists($directory . '/bin/pre-commit-check.sh');
         self::assertTrue(is_executable($directory . '/bin/pre-commit-check.sh'));
-        self::assertStringContainsString('"name": "oxid-nova/kernel-contracts"', $this->read($directory, 'composer.json'));
-        self::assertStringContainsString('"OxidNova\\\\KernelContracts\\\\": "src/"', $this->read($directory, 'composer.json'));
+        $manifest = $this->read($directory, 'composer.json');
+        self::assertStringContainsString('"name": "oxid-nova/kernel-contracts"', $manifest);
+        self::assertStringContainsString('"OxidNova\\\\KernelContracts\\\\": "src/"', $manifest);
         self::assertStringNotContainsString('{{', $this->read($directory, 'tests/Unit/ManifestTest.php'));
 
+        // The new package has no installed dependencies yet; it gets the tools of this package.
+        symlink(dirname(__DIR__, 2) . '/vendor', $directory . '/vendor');
         (new ProcessRunner())->run(['git', 'init', '--quiet'], $directory);
         $gate = $this->php('bin/pre-commit-check', ['--full'], $directory);
         self::assertSame(0, $gate->exitCode, $gate->text);

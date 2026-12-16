@@ -23,7 +23,8 @@
         }
     },
     "bin": [
-        "bin/pre-commit-check"
+        "bin/pre-commit-check",
+        "bin/new-package"
     ],
     "config": {
         "sort-packages": true

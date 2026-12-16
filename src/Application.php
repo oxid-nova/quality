@@ -34,7 +34,7 @@ final readonly class Application
         try {
             $selected = $this->select(Arguments::parse($arguments));
         } catch (InvalidArgumentException $exception) {
-            return new Outcome(2, $exception->getMessage() . "\n" . Arguments::USAGE);
+            return new Outcome(2, $exception->getMessage() . "\n" . Arguments::USAGE . $this->gateList());
         }
         $project = new Project($projectDirectory, $this->binDirectory);
         $text = '';
@@ -52,6 +52,13 @@ final readonly class Application
         }
 
         return new Outcome(0, $text . "Status: COMMITABLE\n");
+    }
+
+    private function gateList(): string
+    {
+        $names = array_map(static fn (Gate $gate): string => $gate->name(), $this->gates);
+
+        return 'Gates: ' . implode(', ', $names) . "\n";
     }
 
     /**

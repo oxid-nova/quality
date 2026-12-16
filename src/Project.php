@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace OxidNova\Quality;
 
+use FilesystemIterator;
+use Generator;
 use JsonException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
+use SplFileInfo;
 
 /**
  * The package under the gate, and the Composer bin directory that holds the tools.
@@ -32,11 +37,31 @@ final readonly class Project
     }
 
     /**
-     * @return list<string> the given directories that exist in the package
+     * @return list<string> the given directories that hold PHP code; an empty directory has nothing to check
      */
     public function directories(string ...$names): array
     {
-        return array_values(array_filter($names, fn (string $name): bool => is_dir($this->root . '/' . $name)));
+        $holdsPhp = fn (string $name): bool => $this->phpFiles($name)->valid();
+
+        return array_values(array_filter($names, $holdsPhp));
+    }
+
+    /**
+     * @return Generator<string> the paths of the PHP files in a directory of the package
+     */
+    public function phpFiles(string $directory): Generator
+    {
+        if (!is_dir($this->root . '/' . $directory)) {
+            return;
+        }
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($this->root . '/' . $directory, FilesystemIterator::SKIP_DOTS),
+        );
+        foreach ($files as $file) {
+            if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
+                yield $file->getPathname();
+            }
+        }
     }
 
     /**

@@ -1,0 +1,125 @@
+# The quality gate of an oxid-nova package. Each job runs the same command that a developer runs locally:
+# bin/pre-commit-check.sh with one or more gates. The job "commitable" is the one required status check.
+name: Gate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # Composer reads the package repositories on GitHub; the workflow token prevents the anonymous rate limit.
+  COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+
+jobs:
+  styles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: '8.4'
+      - run: ./bin/pre-commit-check.sh --gate=phpcs --gate=phpstan --gate=phpmd --gate=suppressions
+
+  dead-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: '8.4'
+      - run: ./bin/pre-commit-check.sh --gate=dead-code
+
+  boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: '8.4'
+      - run: ./bin/pre-commit-check.sh --gate=boundaries
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the gate scans the complete history
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: '8.4'
+      - run: ./bin/pre-commit-check.sh --gate=gitleaks
+
+  unit_tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.6']
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: ${{ matrix.php }}
+      - run: ./bin/pre-commit-check.sh --gate=unit
+
+  integration_tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.6']
+        database:
+          - engine: mysql
+            image: mysql:8.4
+            port: 3306
+            url: mysql://nova:nova@127.0.0.1:3306/nova
+            health: >-
+              --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+              --health-interval=5s --health-timeout=5s --health-retries=24
+          - engine: postgresql
+            image: postgres:17
+            port: 5432
+            url: postgresql://nova:nova@127.0.0.1:5432/nova
+            health: >-
+              --health-cmd="pg_isready --username=nova"
+              --health-interval=5s --health-timeout=5s --health-retries=24
+    name: integration_tests (${{ matrix.php }}, ${{ matrix.database.engine }})
+    services:
+      database:
+        image: ${{ matrix.database.image }}
+        # Throwaway credentials of a container that lives for one job. Both engines read only their own variables.
+        env:
+          MYSQL_DATABASE: nova
+          MYSQL_USER: nova
+          MYSQL_PASSWORD: nova
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+          POSTGRES_DB: nova
+          POSTGRES_USER: nova
+          POSTGRES_PASSWORD: nova
+        ports:
+          - ${{ matrix.database.port }}:${{ matrix.database.port }}
+        options: ${{ matrix.database.health }}
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+      DATABASE_URL: ${{ matrix.database.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-1
+        with:
+          php-version: ${{ matrix.php }}
+      - run: ./bin/pre-commit-check.sh --gate=integration
+
+  commitable:
+    if: always()
+    needs: [styles, dead-code, boundaries, gitleaks, unit_tests, integration_tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every gate passed
+        run: |
+          echo '${{ toJSON(needs.*.result) }}'
+          test '${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}' = 'false'
+          echo 'Status: COMMITABLE'

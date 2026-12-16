@@ -69,6 +69,10 @@ final class PreCommitCheckTest extends TestCase
 
         self::assertSame(2, $exitCode, $output);
         self::assertStringContainsString('Usage:', $output);
+        self::assertStringContainsString(
+            'Gates: phpcs, phpstan, phpmd, suppressions, dead-code, boundaries, gitleaks, unit, integration',
+            $output,
+        );
     }
 
     /**
