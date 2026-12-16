@@ -86,6 +86,21 @@ final class DependencyRulesTest extends TestCase
         self::assertSame([], $this->rules()->violations($manifest));
     }
 
+    public function testRuntimeTestsMayReadThePublicContracts(): void
+    {
+        $manifest = ['name' => 'oxid-nova/platform', 'require-dev' => ['oxid-nova/platform-contracts' => '^1.0']];
+
+        self::assertSame([], $this->rules()->violations($manifest));
+    }
+
+    public function testRuntimeNeverRequiresThePublicContractsItself(): void
+    {
+        self::assertSame(
+            ['require: "oxid-nova/platform-contracts" is not permitted for this package type.'],
+            $this->rules()->violations($this->manifest('platform', ['platform-contracts'])),
+        );
+    }
+
     public function testPackageTypeWithoutRuleIsRefused(): void
     {
         $this->expectException(RuntimeException::class);
