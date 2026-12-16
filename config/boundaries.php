@@ -13,7 +13,8 @@ return [
     'kernel-contracts' => ['require' => [], 'require-dev' => ['quality']],
     'kernel' => ['require' => ['kernel-contracts', 'platform-contracts'], 'require-dev' => ['quality']],
     'domain-*' => ['require' => ['kernel-contracts'], 'require-dev' => ['quality']],
-    'platform' => ['require' => ['kernel', 'domain-*'], 'require-dev' => ['quality']],
+    // The container tests of the runtime image check each response against the public contracts.
+    'platform' => ['require' => ['kernel', 'domain-*'], 'require-dev' => ['platform-contracts', 'quality']],
     'merchant-sdk' => ['require' => ['platform-contracts'], 'require-dev' => ['quality']],
     'merchant-sdk-testkit' => ['require' => ['merchant-sdk', 'platform-contracts'], 'require-dev' => ['quality']],
     'plugin-*' => ['require' => ['merchant-sdk'], 'require-dev' => ['merchant-sdk-testkit', 'quality']],

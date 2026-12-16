@@ -97,4 +97,22 @@ final readonly class Project
 
         return array_values(array_filter($entries, is_string(...)));
     }
+
+    /**
+     * A package whose classes are created by a Symfony service container names a script in
+     * "extra.oxid-nova.container-dump". The script writes the container as XML to the file of its first argument.
+     *
+     * @return string|null the script, relative to the package; null for a package without a service container
+     */
+    public function containerDumpScript(): ?string
+    {
+        $extra = $this->manifest()['extra'] ?? null;
+        $settings = is_array($extra) ? ($extra['oxid-nova'] ?? null) : null;
+        $script = is_array($settings) ? ($settings['container-dump'] ?? null) : null;
+        if ($script !== null && !is_string($script)) {
+            throw new RuntimeException('"extra.oxid-nova.container-dump" in composer.json must be a file name.');
+        }
+
+        return $script;
+    }
 }
