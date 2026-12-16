@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OxidNova\Quality\Tests\Integration;
 
+use OxidNova\Quality\ProcessRunner;
 use OxidNova\Quality\Tests\Support\FixtureProject;
 use OxidNova\Quality\Tests\Support\Violation;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -75,11 +76,9 @@ final class PreCommitCheckTest extends TestCase
      */
     private function runGate(FixtureProject $project, string ...$arguments): array
     {
-        $command = [PHP_BINARY, dirname(__DIR__, 2) . '/bin/pre-commit-check', ...$arguments];
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, $project->root);
-        self::assertIsResource($process);
-        $output = (string) stream_get_contents($pipes[1]);
+        $command = [PHP_BINARY, dirname(__DIR__, 2) . '/bin/pre-commit-check', ...array_values($arguments)];
+        $process = (new ProcessRunner())->run($command, $project->root);
 
-        return [proc_close($process), $output];
+        return [$process->exitCode, $process->text];
     }
 }

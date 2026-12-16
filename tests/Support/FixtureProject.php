@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OxidNova\Quality\Tests\Support;
 
+use OxidNova\Quality\ProcessRunner;
 use RuntimeException;
 
 /**
@@ -50,14 +51,10 @@ final class FixtureProject
 
     private function git(string ...$arguments): void
     {
-        $command = ['git', '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', ...$arguments];
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, $this->root);
-        if ($process === false) {
-            throw new RuntimeException('Cannot start git');
-        }
-        $output = stream_get_contents($pipes[1]);
-        if (proc_close($process) !== 0) {
-            throw new RuntimeException('git ' . implode(' ', $arguments) . ' failed: ' . $output);
+        $identity = ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test'];
+        $process = (new ProcessRunner())->run(['git', ...$identity, ...array_values($arguments)], $this->root);
+        if ($process->exitCode !== 0) {
+            throw new RuntimeException('git ' . implode(' ', $arguments) . ' failed: ' . $process->text);
         }
     }
 }

@@ -21,6 +21,7 @@ final class CleanPackage
             'src/Greeter.php' => self::greeter(),
             'tests/bootstrap.php' => self::bootstrap(),
             'tests/Unit/GreeterTest.php' => self::greeterTest(),
+            'tests/Integration/.gitkeep' => '',
         ];
     }
 

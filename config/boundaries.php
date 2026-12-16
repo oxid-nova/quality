@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * The oxid-nova packages that each package type may require (architecture: Appendix A.6 rules 1 to 3,
+ * sections 7.2 and 9.4). The key is a pattern for the package name without the vendor prefix; the first
+ * pattern that matches is used. "require-dev" is permitted in addition to "require".
+ */
+return [
+    'quality' => ['require' => [], 'require-dev' => []],
+    'platform-contracts' => ['require' => [], 'require-dev' => ['quality']],
+    'kernel-contracts' => ['require' => [], 'require-dev' => ['quality']],
+    'kernel' => ['require' => ['kernel-contracts', 'platform-contracts'], 'require-dev' => ['quality']],
+    'domain-*' => ['require' => ['kernel-contracts'], 'require-dev' => ['quality']],
+    'platform' => ['require' => ['kernel', 'domain-*'], 'require-dev' => ['quality']],
+    'merchant-sdk' => ['require' => ['platform-contracts'], 'require-dev' => ['quality']],
+    'merchant-sdk-testkit' => ['require' => ['merchant-sdk', 'platform-contracts'], 'require-dev' => ['quality']],
+    'plugin-*' => ['require' => ['merchant-sdk'], 'require-dev' => ['merchant-sdk-testkit', 'quality']],
+];

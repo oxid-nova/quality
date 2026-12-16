@@ -1,0 +1,4 @@
+parameters:
+    level: max
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: false

@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use OxidNova\Quality\Application;
+
+// The package is either the project itself or a dependency in the vendor directory of a project.
+$autoloadFiles = array_filter(
+    [__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'],
+    is_file(...),
+);
+if ($autoloadFiles === []) {
+    fwrite(STDERR, "Run \"composer install\" first: no autoload file found.\n");
+    exit(2);
+}
+$autoloadFile = (string) realpath(reset($autoloadFiles));
+require $autoloadFile;
+
+$outcome = Application::create(dirname($autoloadFile) . '/bin')->run(array_slice($argv, 1), (string) getcwd());
+fwrite(STDOUT, $outcome->text);
+exit($outcome->exitCode);

@@ -21,10 +21,10 @@ enum Violation: string
     public function seed(FixtureProject $project): void
     {
         match ($this) {
-            self::Phpcs => $project->write('src/Greeter.php', $this->greeter("return 'Hello ' . \$name ;")),
-            self::Phpstan => $project->write('src/Greeter.php', $this->greeter('return strlen($name);')),
+            self::Phpcs => $project->write('src/Greeter.php', $this->greeter("return 'Hello '.\$name;")),
+            self::Phpstan => $project->write('src/Greeter.php', $this->greeter($this->untypedValue())),
             self::Phpmd => $project->write('src/Greeter.php', $this->greeter($this->elseLadder())),
-            self::Suppressions => $project->write('src/Greeter.php', $this->greeter($this->suppressedLine())),
+            self::Suppressions => $project->write('src/Greeter.php', $this->suppressedElseLadder()),
             self::DeadCode => $project->write('bin/greet', "#!/usr/bin/env php\n<?php\n\ndeclare(strict_types=1);\n"),
             self::Boundaries => $project->write('composer.json', $this->manifestThatRequiresAnotherDomain()),
             self::Gitleaks => $this->commitAndRemoveSecret($project),
@@ -52,6 +52,15 @@ enum Violation: string
             PHP;
     }
 
+    /**
+     * Runs correctly, but the type of the decoded value is not known.
+     */
+    private function untypedValue(): string
+    {
+        return "\$suffix = json_decode((string) file_get_contents(__FILE__), true);\n"
+            . "        return 'Hello ' . \$name . \$suffix;";
+    }
+
     private function elseLadder(): string
     {
         return <<<'PHP'
@@ -63,11 +72,15 @@ enum Violation: string
             PHP;
     }
 
-    private function suppressedLine(): string
+    /**
+     * The marker hides the finding from PHPMD, so only the suppression gate can fail.
+     */
+    private function suppressedElseLadder(): string
     {
-        $marker = '@phpstan-' . 'ignore-next-line';
+        $marker = '@Suppress' . 'Warnings("PHPMD.ElseExpression")';
+        $signature = 'public function greet(string $name): string';
 
-        return "/** {$marker} */\n        return 'Hello ' . \$name;";
+        return str_replace($signature, "/** {$marker} */\n    {$signature}", $this->greeter($this->elseLadder()));
     }
 
     private function manifestThatRequiresAnotherDomain(): string
