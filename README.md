@@ -5,7 +5,8 @@ rule set.
 
 It supplies:
 
-- `docker/Dockerfile` — the tools image (PHP, Composer, gitleaks). The gate runs inside it, locally and in CI.
+- `docker/Dockerfile` — the tools image (PHP, Composer, gitleaks, and the contract tools oasdiff and
+  graphql-inspector). The gate runs inside it, locally and in CI.
 - `bin/pre-commit-check` — the gate. `--full` runs all gates and ends with `Status: COMMITABLE` or names the
   gates that failed. `--gate=<name>` runs one gate.
 - `config/` — the rule sets of `phpcs`, `phpstan` and `phpmd`, and the dependency rules of each package type.

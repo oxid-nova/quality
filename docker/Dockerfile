@@ -1,7 +1,10 @@
 # Tools image of the quality gate. The gate script of each oxid-nova package runs inside this image,
 # locally and in CI, so that every run uses the same PHP, Composer and gitleaks.
+# The image also holds the tools of the contract checks: oasdiff (OpenAPI) and graphql-inspector (GraphQL, on Node.js).
 ARG PHP_VERSION=8.4
 FROM zricethezav/gitleaks:v8.30.0 AS gitleaks
+FROM tufin/oasdiff:v1.45.0 AS oasdiff
+FROM node:22-slim AS node
 FROM composer:2 AS composer
 FROM php:${PHP_VERSION}-cli
 
@@ -13,6 +16,12 @@ RUN apt-get update \
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=gitleaks /usr/bin/gitleaks /usr/local/bin/gitleaks
+COPY --from=oasdiff /usr/bin/oasdiff /usr/local/bin/oasdiff
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && npm install --global --no-fund --no-audit @graphql-inspector/cli@8.0.1 graphql@16 \
+    && npm cache clean --force
 
 # The container runs with the user ID of the caller, so HOME must be writable for any user.
 ENV HOME=/tmp/home \
