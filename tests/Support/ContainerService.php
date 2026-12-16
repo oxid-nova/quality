@@ -19,10 +19,11 @@ final class ContainerService
 
             namespace OxidNova\Domain\Fixture;
 
-            final readonly class Mailer
+            final class Mailer
             {
-                public function __construct(public string $sender)
+                public function __construct()
                 {
+                    date_default_timezone_set('UTC');
                 }
             }
 
@@ -39,7 +40,7 @@ final class ContainerService
 
             declare(strict_types=1);
 
-            $services = '<service id="mailer" class="OxidNova\Domain\Fixture\Mailer"><argument>shop</argument></service>';
+            $services = '<service id="mailer" class="OxidNova\Domain\Fixture\Mailer"/>';
             $container = '<container xmlns="http://symfony.com/schema/dic/services"><services>%s</services></container>';
 
             file_put_contents((string) $argv[1], sprintf($container, $services));

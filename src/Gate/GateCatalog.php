@@ -86,6 +86,7 @@ final readonly class GateCatalog
 
     /**
      * Tests are not a usage source: only the production code and the entry points of the package are analysed.
+     * The container dump of the package, if it has one, shows the calls that a service container makes.
      *
      * @return list<list<string>>
      */
@@ -95,25 +96,32 @@ final readonly class GateCatalog
         if ($paths === []) {
             return [];
         }
-
-        return [[
+        $script = $project->containerDumpScript();
+        $dump = sys_get_temp_dir() . '/oxid-nova-container-' . hash('xxh3', $project->root) . '.xml';
+        $analysis = [
             $project->tool('phpstan'),
             'analyse',
             '--no-progress',
-            '--configuration=' . $this->deadCodeConfiguration($project),
+            '--configuration=' . $this->deadCodeConfiguration($project, $script === null ? null : $dump),
             '--autoload-file=' . $project->autoloadFile(),
             ...$paths,
-        ]];
+        ];
+
+        return $script === null ? [$analysis] : [[PHP_BINARY, $script, $dump], $analysis];
     }
 
     /**
      * The rule file of the detector is in the vendor directory of the project, so the include path is not fixed.
      */
-    private function deadCodeConfiguration(Project $project): string
+    private function deadCodeConfiguration(Project $project, ?string $containerDump): string
     {
         $rules = $project->vendorPath('shipmonk/dead-code-detector/rules.neon');
-        $file = sys_get_temp_dir() . '/oxid-nova-dead-code-' . hash('xxh3', $rules) . '.neon';
         $content = "includes:\n    - {$rules}\nparameters:\n    customRulesetUsed: true\n";
+        if ($containerDump !== null) {
+            $content .= "    shipmonkDeadCode:\n        usageProviders:\n            symfony:\n"
+                . "                containerXmlPaths:\n                    - {$containerDump}\n";
+        }
+        $file = sys_get_temp_dir() . '/oxid-nova-dead-code-' . hash('xxh3', $content) . '.neon';
         if (file_put_contents($file, $content) === false) {
             throw new RuntimeException('Cannot write ' . $file);
         }

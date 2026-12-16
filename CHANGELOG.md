@@ -6,6 +6,9 @@ All changes of `oxid-nova/quality` that ship. Versions follow semantic versionin
 
 - CI workflow (`tools-2`): the integration tests also run on PostgreSQL 16, the oldest supported version
   (MySQL 8.4 and PostgreSQL 17 as before).
+- Dead-code gate: a package names a script in `extra.oxid-nova.container-dump` of its `composer.json`. The gate
+  runs it and reads the Symfony container dump that it writes, so that a constructor that only the service
+  container calls is not reported as dead.
 - Dependency rules: `oxid-nova/platform` may require `oxid-nova/platform-contracts` for development, so that its
   container tests can check a response against the contracts.
 
