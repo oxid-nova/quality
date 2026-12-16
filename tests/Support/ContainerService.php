@@ -41,9 +41,9 @@ final class ContainerService
             declare(strict_types=1);
 
             $services = '<service id="mailer" class="OxidNova\Domain\Fixture\Mailer"/>';
-            $container = '<container xmlns="http://symfony.com/schema/dic/services"><services>%s</services></container>';
+            $container = '<container xmlns="http://symfony.com/schema/dic/services"><services>%s</services>';
 
-            file_put_contents((string) $argv[1], sprintf($container, $services));
+            file_put_contents((string) $argv[1], sprintf($container, $services) . '</container>');
 
             PHP;
     }
