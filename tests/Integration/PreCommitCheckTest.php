@@ -112,6 +112,52 @@ final class PreCommitCheckTest extends TestCase
         self::assertStringContainsString('[FAIL] dead-code', $output);
     }
 
+    public function testMigrationMethodNameOfDoctrineIsAccepted(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('src/Greeter.php', self::greeterWithMethod('up'));
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=phpmd');
+
+        self::assertSame(0, $exitCode, $output);
+    }
+
+    public function testOtherShortMethodNameIsRefused(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('src/Greeter.php', self::greeterWithMethod('go'));
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=phpmd');
+
+        self::assertSame(1, $exitCode, $output);
+        self::assertStringContainsString('ShortMethodName', $output);
+    }
+
+    private static function greeterWithMethod(string $name): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace OxidNova\Domain\Fixture;
+
+            final class Greeter
+            {
+                public function greet(string \$name): string
+                {
+                    return 'Hello ' . \$name;
+                }
+
+                public function {$name}(): string
+                {
+                    return \$this->greet('nova');
+                }
+            }
+
+            PHP;
+    }
+
     /**
      * @return array{int, string}
      */
