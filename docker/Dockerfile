@@ -1,6 +1,7 @@
 # Tools image of the quality gate. The gate script of each oxid-nova package runs inside this image,
 # locally and in CI, so that every run uses the same PHP, Composer and gitleaks.
-# The PHP extension "amqp" is for the RabbitMQ transport of the kernel (Symfony Messenger, AMQP).
+# The PHP extension "amqp" is for the RabbitMQ transport of the kernel (Symfony Messenger, AMQP); "pcntl" lets a
+# worker command of the kernel end its work when the container stops.
 # The image also holds the tools of the contract checks: oasdiff (OpenAPI) and graphql-inspector (GraphQL, on Node.js).
 ARG PHP_VERSION=8.4
 FROM zricethezav/gitleaks:v8.30.0 AS gitleaks
@@ -13,7 +14,7 @@ COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_mysql pdo_pgsql zip intl mbstring
+    && install-php-extensions pdo_mysql pdo_pgsql zip intl mbstring pcntl
 
 # Built from the source: the PHP 8.6 image has no "pecl", which the extension installer needs for "amqp".
 ARG AMQP_VERSION=2.3.0

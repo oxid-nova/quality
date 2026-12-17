@@ -4,7 +4,8 @@ All changes of `oxid-nova/quality` that ship. Versions follow semantic versionin
 
 ## 1.4.0 — 2026-12-17
 
-- Tools image `tools-3`: adds the PHP extension `amqp` 2.3.0 (built from the source, because the PHP 8.6 image has
+- Tools image `tools-3`: adds the PHP extension `pcntl` (a worker command ends its work on a stop signal) and the
+  PHP extension `amqp` 2.3.0 (built from the source, because the PHP 8.6 image has
   no `pecl`) for the RabbitMQ transport of `oxid-nova/kernel`. The template, the reusable workflow and the image
   action use `tools-3`. A package moves to it by a new copy of `bin/pre-commit-check.sh` and
   `.github/workflows/ci.yml`.
