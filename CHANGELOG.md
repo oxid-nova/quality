@@ -2,7 +2,7 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
-## 1.3.0 — 2026-12-16
+## 1.3.0 — 2026-12-17
 
 - PHPMD: the method name `up` is accepted. Doctrine Migrations dictates it for each migration class. Each other
   method name with fewer than three characters is still refused.
