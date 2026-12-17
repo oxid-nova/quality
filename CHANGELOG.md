@@ -2,6 +2,18 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.4.0 — 2026-12-17
+
+- Tools image `tools-3`: adds the PHP extension `pcntl` (a worker command ends its work on a stop signal) and the
+  PHP extension `amqp` 2.3.0 (built from the source, because the PHP 8.6 image has
+  no `pecl`) for the RabbitMQ transport of `oxid-nova/kernel`. The template, the reusable workflow and the image
+  action use `tools-3`. A package moves to it by a new copy of `bin/pre-commit-check.sh` and
+  `.github/workflows/ci.yml`.
+- CI workflow (`tools-3`): each integration job has a RabbitMQ 4 service; its address is in `AMQP_URL`. The gate
+  script passes `AMQP_URL` into the tools image.
+- PHPMD: the owner approved the three settings that are in place since 1.0.0 (`StaticAccess` excluded,
+  `LongVariable` 30, `ShortVariable` excepts `id`) on 2026-12-17. No rule changed.
+
 ## 1.3.0 — 2026-12-17
 
 - PHPMD: the method name `up` is accepted. Doctrine Migrations dictates it for each migration class. Each other

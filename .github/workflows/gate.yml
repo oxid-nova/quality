@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: '8.4'
       - run: ./bin/pre-commit-check.sh --gate=phpcs --gate=phpstan --gate=phpmd --gate=suppressions
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: '8.4'
       - run: ./bin/pre-commit-check.sh --gate=dead-code
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: '8.4'
       - run: ./bin/pre-commit-check.sh --gate=boundaries
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the gate scans the complete history
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: '8.4'
       - run: ./bin/pre-commit-check.sh --gate=gitleaks
@@ -61,7 +61,7 @@ jobs:
       PHP_VERSION: ${{ matrix.php }}
     steps:
       - uses: actions/checkout@v4
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: ${{ matrix.php }}
       - run: ./bin/pre-commit-check.sh --gate=unit
@@ -111,12 +111,24 @@ jobs:
         ports:
           - ${{ matrix.database.port }}:${{ matrix.database.port }}
         options: ${{ matrix.database.health }}
+      # The broker of the AMQP transport. Throwaway credentials of a container that lives for one job.
+      rabbitmq:
+        image: rabbitmq:4
+        env:
+          RABBITMQ_DEFAULT_USER: nova
+          RABBITMQ_DEFAULT_PASS: nova
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd="rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval=5s --health-timeout=10s --health-retries=24
     env:
       PHP_VERSION: ${{ matrix.php }}
       DATABASE_URL: ${{ matrix.database.url }}
+      AMQP_URL: amqp://nova:nova@127.0.0.1:5672/%2f
     steps:
       - uses: actions/checkout@v4
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: ${{ matrix.php }}
       - run: ./bin/pre-commit-check.sh --gate=integration
