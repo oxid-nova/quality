@@ -7,6 +7,7 @@ namespace OxidNova\Quality\Gate;
 use OxidNova\Quality\Boundaries\DependencyRules;
 use OxidNova\Quality\ProcessRunner;
 use OxidNova\Quality\Project;
+use OxidNova\Quality\TestSuites;
 use RuntimeException;
 
 /**
@@ -51,7 +52,7 @@ final readonly class GateCatalog
     {
         $standard = '--standard=' . $this->configDirectory . '/phpcs.xml';
 
-        return [[$project->tool('phpcs'), $standard, '--extensions=php', ...$project->directories('src', 'tests')]];
+        return [[$project->tool('phpcs'), $standard, '--extensions=php', ...$project->analysedPaths()]];
     }
 
     /**
@@ -65,7 +66,7 @@ final readonly class GateCatalog
             '--no-progress',
             '--configuration=' . $this->configDirectory . '/phpstan.neon',
             '--autoload-file=' . $project->autoloadFile(),
-            ...$project->directories('src', 'tests'),
+            ...$project->analysedPaths(),
         ]];
     }
 
@@ -146,10 +147,17 @@ final readonly class GateCatalog
     }
 
     /**
+     * A suite without a test passes. A suite that the package does not define is a failure: a wrong name
+     * in the configuration must not read as "all tests passed".
+     *
      * @return list<list<string>>
      */
     private function phpunit(Project $project, string $suite): array
     {
+        if (!(new TestSuites($project->root))->defines($suite)) {
+            throw new RuntimeException('The PHPUnit configuration does not define the test suite "' . $suite . '".');
+        }
+
         return [[
             $project->tool('phpunit'),
             '--testsuite',

@@ -26,10 +26,8 @@ final readonly class SuppressionGate implements Gate
     public function check(Project $project): Result
     {
         $findings = [];
-        foreach ($project->directories('src', 'tests') as $directory) {
-            foreach ($project->phpFiles($directory) as $file) {
-                $findings = [...$findings, ...$this->findingsIn($file, $project->root)];
-            }
+        foreach ($project->analysedFiles() as $file) {
+            $findings = [...$findings, ...$this->findingsIn($file, $project->root)];
         }
 
         return new Result($findings === [], implode('', $findings));
