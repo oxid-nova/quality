@@ -2,6 +2,14 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.6.0 — 2026-12-18
+
+- The gates `phpcs`, `phpstan` and `suppressions` read all PHP code of a package that ships or runs: `src`,
+  `tests`, `config`, `public` and the entry points that `composer.json` names under `bin` (before: `src` and
+  `tests`). **A package can get new findings** in those files; fix them, do not suppress them.
+- The gates `unit` and `integration` fail when the PHPUnit configuration of the package does not define the
+  suite `Unit` or `Integration`. A suite without a test passes as before.
+
 ## 1.5.0 — 2026-12-18
 
 - Dependency rule for the package type `merchant-server` (a merchant application, tier 3): it may require

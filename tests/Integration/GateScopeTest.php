@@ -16,7 +16,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class GateScopeTest extends TestCase
 {
-    private const string UNTYPED = "\$value = json_decode('1', true);\n\nreturn ['limit' => \$value + 1];\n";
+    /** Runs correctly, but the type of the decoded value is not known. */
+    private const string UNTYPED = "\$value = json_decode((string) file_get_contents(__FILE__), true);\n\n"
+        . "return ['limit' => \$value + 1];\n";
 
     #[DataProvider('filesOutsideSrc')]
     public function testFindingOutsideSrcFailsItsGate(string $gate, string $file, string $content): void
@@ -102,7 +104,7 @@ final class GateScopeTest extends TestCase
     private function runGate(FixtureProject $project, string ...$arguments): array
     {
         $gate = dirname(__DIR__, 2) . '/bin/pre-commit-check';
-        $output = (new ProcessRunner())->run([PHP_BINARY, $gate, ...$arguments], $project->root);
+        $output = (new ProcessRunner())->run([PHP_BINARY, $gate, ...array_values($arguments)], $project->root);
 
         return [$output->exitCode, $output->text];
     }

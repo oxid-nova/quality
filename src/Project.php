@@ -17,6 +17,8 @@ use SplFileInfo;
  */
 final readonly class Project
 {
+    private const array CODE_DIRECTORIES = ['src', 'tests', 'config', 'public'];
+
     public function __construct(public string $root, private string $binDir)
     {
     }
@@ -47,9 +49,37 @@ final readonly class Project
     }
 
     /**
+     * The PHP code of the package that ships or runs: the code directories and the entry points that
+     * composer.json names under "bin". A file outside them is not a part of the package for the gate.
+     *
+     * @return list<string> directories and files, relative to the package
+     */
+    public function analysedPaths(): array
+    {
+        $isFile = fn (string $file): bool => is_file($this->root . '/' . $file);
+
+        return [...$this->directories(...self::CODE_DIRECTORIES), ...array_filter($this->entryPoints(), $isFile)];
+    }
+
+    /**
+     * @return Generator<string> the paths of the files of analysedPaths()
+     */
+    public function analysedFiles(): Generator
+    {
+        foreach ($this->analysedPaths() as $path) {
+            if (is_file($this->root . '/' . $path)) {
+                yield $this->root . '/' . $path;
+
+                continue;
+            }
+            yield from $this->phpFiles($path);
+        }
+    }
+
+    /**
      * @return Generator<string> the paths of the PHP files in a directory of the package
      */
-    public function phpFiles(string $directory): Generator
+    private function phpFiles(string $directory): Generator
     {
         if (!is_dir($this->root . '/' . $directory)) {
             return;
