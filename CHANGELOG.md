@@ -2,6 +2,12 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.5.0 — 2026-12-18
+
+- Dependency rule for the package type `merchant-server` (a merchant application, tier 3): it may require
+  `merchant-sdk` and `plugin-*`, and never `kernel`, `kernel-contracts`, a domain package or
+  `platform-contracts` (architecture document, Appendix A.6 rule 1).
+
 ## 1.4.0 — 2026-12-17
 
 - Tools image `tools-3`: adds the PHP extension `pcntl` (a worker command ends its work on a stop signal) and the

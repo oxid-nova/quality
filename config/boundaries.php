@@ -18,4 +18,9 @@ return [
     'merchant-sdk' => ['require' => ['platform-contracts'], 'require-dev' => ['quality']],
     'merchant-sdk-testkit' => ['require' => ['merchant-sdk', 'platform-contracts'], 'require-dev' => ['quality']],
     'plugin-*' => ['require' => ['merchant-sdk'], 'require-dev' => ['merchant-sdk-testkit', 'quality']],
+    // A merchant application (tier 3): the SDK and merchant modules, never a platform package.
+    'merchant-server' => [
+        'require' => ['merchant-sdk', 'plugin-*'],
+        'require-dev' => ['merchant-sdk-testkit', 'quality'],
+    ],
 ];
