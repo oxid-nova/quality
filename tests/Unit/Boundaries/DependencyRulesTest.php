@@ -32,6 +32,10 @@ final class DependencyRulesTest extends TestCase
         yield 'merchant SDK requires the public contracts' => ['merchant-sdk', ['platform-contracts']];
         yield 'test kit requires the SDK' => ['merchant-sdk-testkit', ['merchant-sdk']];
         yield 'plugin requires the SDK' => ['plugin-payment-stripe', ['merchant-sdk']];
+        yield 'merchant application requires the SDK and plugins' => [
+            'merchant-server',
+            ['merchant-sdk', 'plugin-payment-stripe'],
+        ];
     }
 
     #[DataProvider('forbidden')]
@@ -60,6 +64,13 @@ final class DependencyRulesTest extends TestCase
         yield 'plugin never requires the kernel' => ['plugin-payment-stripe', 'kernel'];
         yield 'plugin never requires a domain module' => ['plugin-payment-stripe', 'domain-payment'];
         yield 'public contracts never require the kernel' => ['platform-contracts', 'kernel'];
+        yield 'merchant application never requires the kernel' => ['merchant-server', 'kernel'];
+        yield 'merchant application never requires kernel contracts' => ['merchant-server', 'kernel-contracts'];
+        yield 'merchant application never requires a domain module' => ['merchant-server', 'domain-orders'];
+        yield 'merchant application never requires the public contracts itself' => [
+            'merchant-server',
+            'platform-contracts',
+        ];
     }
 
     public function testPackagesOfOtherVendorsAreNotChecked(): void
