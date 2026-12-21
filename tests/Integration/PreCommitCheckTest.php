@@ -44,6 +44,35 @@ final class PreCommitCheckTest extends TestCase
         }
     }
 
+    /**
+     * A domain module owns the tables with its name as prefix and reads no other table (A.6 rule 2).
+     */
+    public function testDomainModuleThatNamesATableOfADifferentModuleFailsTheBoundaries(): void
+    {
+        $project = FixtureProject::clean();
+        $project->write('src/Products.php', <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace OxidNova\Domain\Fixture;
+
+            final class Products
+            {
+                public const string OWN = 'SELECT name FROM fixture_greetings';
+                public const string FOREIGN = 'SELECT sku FROM catalog_products';
+            }
+
+            PHP);
+
+        [$exitCode, $output] = $this->runGate($project, '--gate=boundaries');
+
+        self::assertSame(1, $exitCode, $output);
+        $message = 'src/Products.php, line 10: the table "catalog_products" does not start with "fixture_".';
+        self::assertStringContainsString($message, $output);
+        self::assertStringNotContainsString('fixture_greetings', $output);
+    }
+
     public function testSingleGateRunsOnlyThatGate(): void
     {
         $project = FixtureProject::clean();

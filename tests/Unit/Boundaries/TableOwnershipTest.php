@@ -17,7 +17,7 @@ final class TableOwnershipTest extends TestCase
     #[DataProvider('ownTables')]
     public function testTableOfTheModuleIsNoViolation(string $code): void
     {
-        self::assertSame([], TableOwnership::of('domain-user')?->violations("<?php\n" . $code));
+        self::assertSame([], TableOwnership::forPackage('domain-user')?->violations("<?php\n" . $code));
     }
 
     /**
@@ -39,7 +39,7 @@ final class TableOwnershipTest extends TestCase
     #[DataProvider('foreignTables')]
     public function testTableOfADifferentOwnerIsAViolation(string $code, string $table): void
     {
-        $violations = TableOwnership::of('domain-user')?->violations("<?php\n\n" . $code);
+        $violations = TableOwnership::forPackage('domain-user')?->violations("<?php\n\n" . $code);
 
         self::assertSame(['line 3: the table "' . $table . '" does not start with "user_".'], $violations);
     }
@@ -68,7 +68,7 @@ final class TableOwnershipTest extends TestCase
 
         self::assertSame(
             ['line 3: the table "catalog_products" does not start with "user_".'],
-            TableOwnership::of('domain-user')?->violations($code),
+            TableOwnership::forPackage('domain-user')?->violations($code),
         );
     }
 
@@ -80,12 +80,13 @@ final class TableOwnershipTest extends TestCase
         self::assertSame([
             'line 2: the table "catalog_products" does not start with "user_".',
             'line 4: the table "kernel_audit" does not start with "user_".',
-        ], TableOwnership::of('domain-user')?->violations($code));
+        ], TableOwnership::forPackage('domain-user')?->violations($code));
     }
 
     public function testNameOfTheModuleWithAHyphenGivesAPrefixWithAnUnderscore(): void
     {
-        $violations = TableOwnership::of('domain-gift-card')?->violations('<?php $q->from("gift_card_codes", "c");');
+        $code = '<?php $q->from("gift_card_codes", "c");';
+        $violations = TableOwnership::forPackage('domain-gift-card')?->violations($code);
 
         self::assertSame([], $violations);
     }
@@ -97,7 +98,7 @@ final class TableOwnershipTest extends TestCase
     #[DataProvider('packagesWithoutTheRule')]
     public function testOtherPackageTypeHasNoRule(string $package): void
     {
-        self::assertNull(TableOwnership::of($package));
+        self::assertNull(TableOwnership::forPackage($package));
     }
 
     /**
