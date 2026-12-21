@@ -12,7 +12,9 @@ return [
     'platform-contracts' => ['require' => [], 'require-dev' => ['quality']],
     'kernel-contracts' => ['require' => [], 'require-dev' => ['quality']],
     'kernel' => ['require' => ['kernel-contracts', 'platform-contracts'], 'require-dev' => ['quality']],
-    'domain-*' => ['require' => ['kernel-contracts'], 'require-dev' => ['quality']],
+    // The interfaces and data objects that a domain module gives to other domain modules: no code of a tier.
+    'domain-*-contracts' => ['require' => [], 'require-dev' => ['quality']],
+    'domain-*' => ['require' => ['kernel-contracts', 'domain-*-contracts'], 'require-dev' => ['quality']],
     // The container tests of the runtime image check each response against the public contracts.
     'platform' => ['require' => ['kernel', 'domain-*'], 'require-dev' => ['platform-contracts', 'quality']],
     'merchant-sdk' => ['require' => ['platform-contracts'], 'require-dev' => ['quality']],

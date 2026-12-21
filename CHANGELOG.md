@@ -2,6 +2,16 @@
 
 All changes of `oxid-nova/quality` that ship. Versions follow semantic versioning.
 
+## 1.7.0 — unreleased
+
+- New package type `domain-*-contracts`: the interfaces and data objects that a domain module gives to other
+  domain modules. It requires no oxid-nova package. A domain module may require `kernel-contracts` and
+  `domain-*-contracts`, and still no other domain module.
+- The gate `boundaries` checks in a domain module that each table that `src` names starts with the name of
+  the module (`domain-user`: `user_`). It reads the table argument of the query builder and schema methods
+  and the statements after `FROM`, `JOIN`, `INTO` and `UPDATE` in capital letters. It does not see a table
+  name in a variable.
+
 ## 1.6.0 — 2026-12-18
 
 - The gates `phpcs`, `phpstan` and `suppressions` read all PHP code of a package that ships or runs: `src`,

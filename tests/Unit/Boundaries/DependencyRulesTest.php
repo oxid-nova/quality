@@ -28,6 +28,11 @@ final class DependencyRulesTest extends TestCase
         yield 'contracts require nothing' => ['platform-contracts', []];
         yield 'kernel requires its contracts' => ['kernel', ['kernel-contracts', 'platform-contracts']];
         yield 'domain module requires kernel contracts' => ['domain-catalog', ['kernel-contracts']];
+        yield 'domain module requires the interfaces of a different domain module' => [
+            'domain-checkout',
+            ['kernel-contracts', 'domain-user-contracts', 'domain-catalog-contracts'],
+        ];
+        yield 'interfaces of a domain module require nothing' => ['domain-user-contracts', []];
         yield 'runtime requires kernel and domain modules' => ['platform', ['kernel', 'domain-cart']];
         yield 'merchant SDK requires the public contracts' => ['merchant-sdk', ['platform-contracts']];
         yield 'test kit requires the SDK' => ['merchant-sdk-testkit', ['merchant-sdk']];
@@ -58,6 +63,16 @@ final class DependencyRulesTest extends TestCase
         yield 'domain module never requires the kernel' => ['domain-catalog', 'kernel'];
         yield 'domain module never requires a different domain module' => ['domain-checkout', 'domain-cart'];
         yield 'kernel contracts require nothing' => ['kernel-contracts', 'kernel'];
+        yield 'interfaces of a domain module never require a domain module' => ['domain-user-contracts', 'domain-user'];
+        yield 'interfaces of a domain module never require the kernel contracts' => [
+            'domain-user-contracts',
+            'kernel-contracts',
+        ];
+        yield 'kernel never requires the interfaces of a domain module' => ['kernel', 'domain-user-contracts'];
+        yield 'merchant SDK never requires the interfaces of a domain module' => [
+            'merchant-sdk',
+            'domain-user-contracts',
+        ];
         yield 'merchant SDK never requires the kernel' => ['merchant-sdk', 'kernel'];
         yield 'merchant SDK never requires kernel contracts' => ['merchant-sdk', 'kernel-contracts'];
         yield 'merchant SDK never requires a domain module' => ['merchant-sdk', 'domain-orders'];
